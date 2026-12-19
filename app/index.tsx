@@ -10,6 +10,7 @@ import {
   SecondaryButton,
   Title,
 } from '../src/ui/components';
+import { LegalFooter } from '../src/ui/LegalFooter';
 import { colors, spacing } from '../src/ui/theme';
 
 export default function HomeScreen() {
@@ -80,6 +81,7 @@ export default function HomeScreen() {
           Independent DIY estimates only. No repayment agent and no percentage
           fee.
         </Muted>
+        <LegalFooter />
       </ScrollView>
     </SafeAreaView>
   );
