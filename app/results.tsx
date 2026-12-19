@@ -11,6 +11,7 @@ import {
   SecondaryButton,
   Title,
 } from '../src/ui/components';
+import { LegalFooter } from '../src/ui/LegalFooter';
 import { displayGbp, kindLabel } from '../src/ui/format';
 import { colors, spacing } from '../src/ui/theme';
 
@@ -38,6 +39,7 @@ export default function ResultsScreen() {
             label="Start 60-Second Tax Checkup"
             onPress={() => router.replace('/checkup/employment')}
           />
+          <LegalFooter />
         </ScrollView>
       </SafeAreaView>
     );
@@ -119,6 +121,7 @@ export default function ResultsScreen() {
             router.replace('/');
           }}
         />
+        <LegalFooter />
       </ScrollView>
     </SafeAreaView>
   );

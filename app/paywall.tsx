@@ -12,6 +12,7 @@ import {
   SecondaryButton,
   Title,
 } from '../src/ui/components';
+import { LegalFooter } from '../src/ui/LegalFooter';
 import { colors, spacing } from '../src/ui/theme';
 
 export default function PaywallScreen() {
@@ -108,6 +109,7 @@ export default function PaywallScreen() {
           Payment is for the claim pack only. This is not a repayment-agent
           service and no percentage of any refund is taken.
         </Muted>
+        <LegalFooter />
       </ScrollView>
     </SafeAreaView>
   );
