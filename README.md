@@ -1,25 +1,37 @@
 # UK Tax Allowance & Refund Finder
 
-Phase 1: Expo scaffold and a deterministic UK 2026–27 tax engine.
+DIY estimates for UK allowances, reliefs, and tax traps. You claim any refund yourself on GOV.UK.
 
-This is an independent DIY tool. It is not affiliated with HMRC or the UK Government. Users claim any refund themselves on GOV.UK.
+**Independent tool — Not affiliated with HMRC or the UK Government.**
 
-## What’s in Phase 1
+## What’s in the app
 
-- Expo SDK 58 + Expo Router + strict TypeScript
-- Placeholder `app/` shell with the required compliance notice
-- Audited 2026–27 rates and `gov.uk` citations in `src/data/rates-2026-27.ts`
-- Pure TypeScript calculators in `src/engine/` (`runTaxCheckup`)
-- Vitest coverage for reliefs, traps, rUK vs Scotland, and boundary incomes
+- Phase 1: audited 2026–27 rates and a pure TypeScript tax engine (`runTaxCheckup`)
+- Phase 2: 60-second checkup, free results, claim-pack paywall, GOV.UK checklist, and PDF export
 
-`src/engine/` and `src/data/` have no React Native or Expo imports.
+Quiz answers, unlock state, and checklist ticks stay on the device in AsyncStorage.
 
 ## Scripts
 
 ```bash
 npm test
 npm run typecheck
+npx expo-doctor
 npm start
+```
+
+## Purchases
+
+The claim pack uses RevenueCat products `tax_pack_2026_27` (£14.99 one-time) and `annual_tax_pass` (£19.99/year).
+
+If RevenueCat public keys are missing, or the app is running on Expo web, purchases run in local preview mode so the free → paywall → unlock → restore flow can be tested without App Store Connect or Google Play keys.
+
+Optional keys:
+
+```bash
+EXPO_PUBLIC_REVENUECAT_IOS_API_KEY
+EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY
+EXPO_PUBLIC_REVENUECAT_WEB_API_KEY
 ```
 
 ## Source of truth

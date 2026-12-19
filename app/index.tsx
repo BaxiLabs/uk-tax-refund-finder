@@ -1,79 +1,124 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { COMPLIANCE } from '../src/engine';
+import { useRouter } from 'expo-router';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAppState } from '../src/state/AppProvider';
+import {
+  Body,
+  ComplianceBanner,
+  Muted,
+  PrimaryButton,
+  SecondaryButton,
+  Title,
+} from '../src/ui/components';
+import { colors, spacing } from '../src/ui/theme';
 
 export default function HomeScreen() {
+  const router = useRouter();
+  const { hydrated, hasProgress, completed, currentStep, startOver } = useAppState();
+
+  if (!hydrated) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.kicker}>Tax year 2026–27</Text>
-      <Text style={styles.title}>UK Tax Allowance & Refund Finder</Text>
-      <Text style={styles.subtitle}>
-        DIY estimates for allowances, reliefs, and tax traps. You claim directly
-        on GOV.UK.
-      </Text>
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <Text style={styles.kicker}>Tax year 2026–27</Text>
+        <Title>Keep 100% of Your HMRC Refund — No 36% Rebate Fees</Title>
+        <Body>
+          A 60-second DIY checkup for allowances, reliefs, and tax traps. You
+          claim any refund yourself on GOV.UK.
+        </Body>
 
-      <View style={styles.notice} accessibilityRole="text">
-        <Text style={styles.noticeTitle}>Compliance notice</Text>
-        <Text style={styles.noticeBody}>{COMPLIANCE.independentToolNotice}</Text>
-        <Text style={styles.noticeBody}>{COMPLIANCE.diySelfClaimNotice}</Text>
-      </View>
+        <ComplianceBanner />
 
-      <Text style={styles.placeholder}>
-        Phase 1 engine is ready. Phase 2 will plug the checkup questionnaire and
-        results into this shell.
-      </Text>
-    </ScrollView>
+        <View style={styles.privacy}>
+          <Text style={styles.privacyTitle}>
+            100% on your device — your salary and tax answers never leave your
+            phone.
+          </Text>
+        </View>
+
+        <PrimaryButton
+          label="Start 60-Second Tax Checkup"
+          onPress={async () => {
+            if (hasProgress) {
+              await startOver();
+            }
+            router.push('/checkup/employment');
+          }}
+        />
+
+        {completed ? (
+          <SecondaryButton
+            label="View saved results"
+            onPress={() => router.push('/results')}
+          />
+        ) : hasProgress ? (
+          <SecondaryButton
+            label="Resume checkup"
+            onPress={() => router.push(`/checkup/${currentStep}`)}
+          />
+        ) : null}
+
+        {hasProgress ? (
+          <SecondaryButton
+            label="Start over"
+            onPress={async () => {
+              await startOver();
+            }}
+          />
+        ) : null}
+
+        <Muted>
+          Independent DIY estimates only. No repayment agent and no percentage
+          fee.
+        </Muted>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   container: {
-    flexGrow: 1,
-    backgroundColor: '#f7f4ee',
-    paddingHorizontal: 24,
-    paddingVertical: 32,
-    gap: 16,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
+    gap: spacing.md,
   },
   kicker: {
     fontSize: 13,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
-    color: '#3f4a3c',
-    fontWeight: '600',
-  },
-  title: {
-    fontSize: 28,
-    lineHeight: 34,
+    color: colors.primary,
     fontWeight: '700',
-    color: '#1b2418',
   },
-  subtitle: {
+  privacy: {
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    gap: 6,
+  },
+  privacyTitle: {
     fontSize: 16,
     lineHeight: 24,
-    color: '#334033',
-  },
-  notice: {
-    backgroundColor: '#fff8e8',
-    borderColor: '#c4a35a',
-    borderWidth: 1,
-    borderRadius: 12,
-    padding: 16,
-    gap: 8,
-  },
-  noticeTitle: {
-    fontSize: 14,
     fontWeight: '700',
-    color: '#5c4813',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-  },
-  noticeBody: {
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#3d3418',
-  },
-  placeholder: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#5b6558',
+    color: colors.ink,
   },
 });
