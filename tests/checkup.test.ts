@@ -29,6 +29,7 @@ describe('runTaxCheckup', () => {
       employmentIncomeGbp: 30_000,
     });
     expect(result.summary.totalEstimatedSavingGbp).toBe(0);
+    expect(result.summary.totalAtStakeGbp).toBe(0);
     expect(result.compliance.diySelfClaimOnly).toBe(true);
     expect(result.compliance.notAffiliatedWithHmrcOrUkGovernment).toBe(true);
     expect(result.compliance.independentToolNotice).toContain(
@@ -62,7 +63,13 @@ describe('runTaxCheckup', () => {
     const cliff = result.breakdown.find((item) => item.id === 'childcare-ani-cliff');
     expect(taper?.matched).toBe(true);
     expect(result.personalAllowanceGbp).toBe(7_570);
+    expect(taper?.estimatedSavingGbp).toBe(0);
+    expect(taper?.amountAtStakeGbp).toBe(2_000);
     expect(cliff?.matched).toBe(true);
+    expect(cliff?.estimatedSavingGbp).toBe(0);
+    expect(cliff?.amountAtStakeGbp).toBe(2_000);
+    expect(result.summary.totalEstimatedSavingGbp).toBe(0);
+    expect(result.summary.totalAtStakeGbp).toBe(4_000);
     expect(cliff?.govUkUrl).toBe(GOV_UK.taxFreeChildcareEligibility);
     expect(cliff?.additionalUrls).toContain(GOV_UK.freeChildcareEligibility);
   });

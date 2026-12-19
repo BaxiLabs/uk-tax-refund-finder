@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { COMPLIANCE } from '../data/rates-2026-27';
+import { parseGbpInput } from './format';
 import { colors, spacing, tapTarget } from './theme';
 
 export function Screen({
@@ -147,23 +148,51 @@ export function CurrencyField({
   onChange: (value: number | undefined) => void;
   placeholder?: string;
 }) {
+  const [draft, setDraft] = useState(value === undefined ? '' : String(value));
+
+  useEffect(() => {
+    setDraft((current) => {
+      const cleaned = current.replace(/[£,\s]/g, '');
+      if (value === undefined) {
+        return cleaned === '' ? current : '';
+      }
+      if (parseGbpInput(current) === value) {
+        return current;
+      }
+      return String(value);
+    });
+  }, [value]);
+
   return (
     <View style={styles.field}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         keyboardType="decimal-pad"
+        inputMode="decimal"
         placeholder={placeholder ?? '£0'}
         placeholderTextColor={colors.faint}
-        value={value === undefined ? '' : String(value)}
+        value={draft}
         onChangeText={(text) => {
+          setDraft(text);
           const cleaned = text.replace(/[£,\s]/g, '');
           if (cleaned === '') {
             onChange(undefined);
             return;
           }
-          const parsed = Number(cleaned);
-          if (Number.isFinite(parsed) && parsed >= 0) {
+          if (cleaned === '.' || cleaned.endsWith('.')) {
+            const head = cleaned.slice(0, -1);
+            if (head === '') {
+              return;
+            }
+            const parsedHead = parseGbpInput(head);
+            if (parsedHead !== undefined) {
+              onChange(parsedHead);
+            }
+            return;
+          }
+          const parsed = parseGbpInput(text);
+          if (parsed !== undefined) {
             onChange(parsed);
           }
         }}

@@ -25,6 +25,8 @@ export interface ReliefBreakdown {
   kind: ReliefKind;
   matched: boolean;
   estimatedSavingGbp: number;
+  /** Annual tax charge or benefit at risk for matched traps. Never a cash refund. */
+  amountAtStakeGbp?: number;
   applicableTaxYears: TaxYear[];
   claimMethods: ClaimMethod[];
   govUkUrl: string;
@@ -137,6 +139,8 @@ export interface TaxCheckupInput {
 
 export interface TaxCheckupSummary {
   totalEstimatedSavingGbp: number;
+  /** Sum of amountAtStakeGbp across matched tax-trap items. Not a refund. */
+  totalAtStakeGbp: number;
   matchedReliefCount: number;
   titles: string[];
 }

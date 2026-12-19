@@ -89,7 +89,11 @@ function renderRelief(item: ReliefBreakdown, claimed: boolean): string {
       <p class="meta">${escapeHtml(kindLabel(item.kind))} · Tax years ${escapeHtml(years)} · ${
         claimed ? 'Marked as claimed' : 'Not yet marked as claimed'
       }</p>
-      <p class="saving">Estimated saving: ${escapeHtml(formatGbp(item.estimatedSavingGbp))}</p>
+      <p class="saving">${
+        item.kind === 'trap'
+          ? `Amount at stake: ${escapeHtml(formatGbp(item.amountAtStakeGbp ?? 0))} (annual tax charge or benefit at risk, not a cash refund)`
+          : `Estimated saving: ${escapeHtml(formatGbp(item.estimatedSavingGbp))}`
+      }</p>
       <h3>Figures to enter</h3>
       <ul>${math}</ul>
       <h3>Claim checklist</h3>
@@ -149,7 +153,20 @@ export function buildClaimPackHtml(params: {
       <p>${escapeHtml(COMPLIANCE.diySelfClaimNotice)}</p>
       <p>${escapeHtml(COMPLIANCE.factualMathOnlyNotice)}</p>
     </div>
-    <p class="hero">${escapeHtml(formatGbp(params.result.summary.totalEstimatedSavingGbp))}</p>
+    ${
+      params.result.summary.totalEstimatedSavingGbp > 0
+        ? `<p class="hero">${escapeHtml(formatGbp(params.result.summary.totalEstimatedSavingGbp))}</p>
+    <p>Estimated unclaimed refund / tax saving</p>
+    ${
+      params.result.summary.totalAtStakeGbp > 0
+        ? `<p>Plus ${escapeHtml(formatGbp(params.result.summary.totalAtStakeGbp))}/yr in tax traps or benefits at stake. These are annual charges or benefits at risk, not a cash refund.</p>`
+        : ''
+    }`
+        : params.result.summary.totalAtStakeGbp > 0
+          ? `<p class="hero">${escapeHtml(formatGbp(params.result.summary.totalAtStakeGbp))}</p>
+    <p>Tax trap or benefit at stake. These figures are annual tax charges or childcare benefits at risk on the current inputs. They are not a cash refund.</p>`
+          : ''
+    }
     <p>${params.result.summary.matchedReliefCount} matched reliefs or traps</p>
     ${body}
     <footer>

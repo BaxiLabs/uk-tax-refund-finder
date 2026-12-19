@@ -35,4 +35,25 @@ describe('claim pack PDF HTML', () => {
     expect(html).toContain(COMPLIANCE.diySelfClaimNotice);
     expect(html).not.toMatch(/36%/);
   });
+
+  it('shows tax-trap amounts at stake instead of a £0 refund hero', () => {
+    const result = runTaxCheckup({
+      nation: 'rUK',
+      employmentIncomeGbp: 110_000,
+      childcare: {
+        children: 2,
+        usesTaxFreeChildcare: true,
+        usesThirtyHoursFundedChildcare: true,
+      },
+      childBenefit: { claiming: true, children: 2 },
+    });
+    const html = buildClaimPackHtml({ result });
+
+    expect(result.summary.totalEstimatedSavingGbp).toBe(0);
+    expect(result.summary.totalAtStakeGbp).toBeGreaterThan(0);
+    expect(html).toContain('Tax trap or benefit at stake');
+    expect(html).toContain('Amount at stake');
+    expect(html).not.toContain('Estimated saving: £0.00');
+    expect(html).toContain(COMPLIANCE.independentToolNotice);
+  });
 });

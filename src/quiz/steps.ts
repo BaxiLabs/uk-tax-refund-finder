@@ -26,7 +26,7 @@ export const STEP_TITLES: Record<QuizStepId, string> = {
   'pension-gift-aid': 'Pension and charity gifts',
   children: 'Do you have children?',
   marriage: 'Are you married or in a civil partnership?',
-  'paye-wfh': 'Were you required to work from home?',
+  'paye-wfh': 'Did you work from home between 2022 and April 2026?',
   'paye-expenses': 'Work costs your employer did not cover',
   'side-income': 'Any side income, lodger, or property rent?',
   'sole-trader': 'Self-employed travel and home working',
@@ -153,7 +153,8 @@ export function canContinue(step: QuizStepId, answers: QuizAnswers): boolean {
       }
       return (
         answers.hasChildren === true &&
-        (answers.childrenCount ?? 0) >= 1
+        (answers.childrenCount ?? 0) >= 1 &&
+        answers.claimingChildBenefit !== undefined
       );
     case 'marriage':
       if (answers.marriedOrCivilPartnership === false) {

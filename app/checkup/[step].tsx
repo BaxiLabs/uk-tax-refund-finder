@@ -58,7 +58,7 @@ export default function CheckupStepScreen() {
   async function goNext(nextAnswers: QuizAnswers) {
     const upcoming = nextStep(step, nextAnswers);
     if (!upcoming) {
-      await completeCheckup();
+      await completeCheckup(nextAnswers);
       router.replace('/results');
       return;
     }
@@ -76,11 +76,13 @@ export default function CheckupStepScreen() {
   }
 
   async function handleContinue() {
-    await goNext(answers);
+    const latestAnswers = await setAnswers({});
+    await goNext(latestAnswers);
   }
 
   async function handleSkip() {
-    await goNext(answers);
+    const latestAnswers = await setAnswers({});
+    await goNext(latestAnswers);
   }
 
   function handleBack() {
