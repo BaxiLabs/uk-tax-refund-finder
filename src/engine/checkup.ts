@@ -125,6 +125,7 @@ export function runTaxCheckup(input: TaxCheckupInput): TaxCheckupResult {
 
   const claimable = breakdown.filter(isClaimableSaving);
   const matched = breakdown.filter((item) => item.matched);
+  const matchedTraps = matched.filter((item) => item.kind === 'trap');
 
   return {
     taxYear,
@@ -138,6 +139,12 @@ export function runTaxCheckup(input: TaxCheckupInput): TaxCheckupResult {
     summary: {
       totalEstimatedSavingGbp: gbp(
         claimable.reduce((sum, item) => sum + item.estimatedSavingGbp, 0),
+      ),
+      totalAtStakeGbp: gbp(
+        matchedTraps.reduce(
+          (sum, item) => sum + (item.amountAtStakeGbp ?? 0),
+          0,
+        ),
       ),
       matchedReliefCount: matched.length,
       titles: matched.map((item) => item.title),

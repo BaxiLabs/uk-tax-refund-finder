@@ -21,6 +21,7 @@ import {
   Title,
 } from '../src/ui/components';
 import { displayGbp, kindLabel } from '../src/ui/format';
+import { resultsHeroCopy } from '../src/ui/resultsHero';
 import { colors, spacing, tapTarget } from '../src/ui/theme';
 
 export default function ActionPackScreen() {
@@ -63,15 +64,25 @@ export default function ActionPackScreen() {
   const claimedCount = matched.filter((item) =>
     claimedReliefIds.includes(item.id),
   ).length;
+  const hero = resultsHeroCopy(result.summary);
 
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
         <SecondaryButton label="Back to results" onPress={() => router.replace('/results')} />
         <Title>Your 2026/27 Claim Pack</Title>
-        <Text style={styles.hero}>
-          {displayGbp(result.summary.totalEstimatedSavingGbp)}
-        </Text>
+        {hero.showAmount ? (
+          <Text style={styles.hero}>{displayGbp(hero.amountGbp)}</Text>
+        ) : null}
+        <Muted>{hero.title}</Muted>
+        {hero.secondary ? <Body>{hero.secondary}</Body> : null}
+        {result.summary.totalEstimatedSavingGbp === 0 &&
+        result.summary.totalAtStakeGbp > 0 ? (
+          <Body>
+            These figures are annual tax charges or childcare benefits at risk
+            on the current inputs. They are not a cash refund.
+          </Body>
+        ) : null}
         <Body>
           {claimedCount} of {matched.length} reliefs claimed
         </Body>
@@ -114,7 +125,9 @@ export default function ActionPackScreen() {
                 <Badge label={kindLabel(item.kind)} />
                 <Text style={styles.cardTitle}>{item.title}</Text>
                 <Text style={styles.saving}>
-                  {displayGbp(item.estimatedSavingGbp)}
+                  {item.kind === 'trap'
+                    ? `${displayGbp(item.amountAtStakeGbp ?? 0)} at stake`
+                    : displayGbp(item.estimatedSavingGbp)}
                 </Text>
                 <Muted>Tax years: {item.applicableTaxYears.join(', ')}</Muted>
               </Pressable>

@@ -52,6 +52,7 @@ export function calculateHicbc(params: {
     kind: 'trap',
     matched: claiming && charge > 0,
     estimatedSavingGbp: 0,
+    amountAtStakeGbp: claiming && charge > 0 ? charge : 0,
     applicableTaxYears: [TAX_YEAR_CURRENT],
     claimMethods: ['Self Assessment'],
     govUkUrl: GOV_UK.hicbc,
@@ -95,6 +96,7 @@ export function calculateHicbc(params: {
 
   if (!claiming || children === 0 && params.childBenefit?.annualAmountGbp === undefined) {
     result.matched = false;
+    result.amountAtStakeGbp = 0;
     result.caveats.push('Child Benefit is not being claimed on these inputs, so HICBC is £0.');
   }
 

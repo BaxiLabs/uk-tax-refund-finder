@@ -88,6 +88,24 @@ describe('quiz branching', () => {
     expect(progressForStep('nation', payeBasic).label).toMatch(/^Step \d+ of \d+$/);
   });
 
+  it('requires a Child Benefit answer before leaving the children step', () => {
+    expect(
+      canContinue('children', {
+        ...payeBasic,
+        hasChildren: true,
+        childrenCount: 2,
+      }),
+    ).toBe(false);
+    expect(
+      canContinue('children', {
+        ...payeBasic,
+        hasChildren: true,
+        childrenCount: 2,
+        claimingChildBenefit: true,
+      }),
+    ).toBe(true);
+  });
+
   it('requires a partner income before leaving the marriage step', () => {
     expect(
       canContinue('marriage', {

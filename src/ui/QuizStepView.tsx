@@ -261,6 +261,19 @@ export function QuizStepView({
                   })
                 }
               />
+              <ChoiceButton
+                label="We do not use Tax-Free Childcare or 30 funded hours"
+                selected={
+                  answers.usesTaxFreeChildcare === false &&
+                  answers.usesThirtyHoursFundedChildcare === false
+                }
+                onPress={() =>
+                  onChange({
+                    usesTaxFreeChildcare: false,
+                    usesThirtyHoursFundedChildcare: false,
+                  })
+                }
+              />
             </>
           ) : null}
         </View>
@@ -316,26 +329,22 @@ export function QuizStepView({
     case 'paye-wfh':
       return (
         <View style={styles.block}>
-          <Title>Were you required to work from home?</Title>
+          <Title>Did you work from home between 2022 and April 2026?</Title>
           <Body>
-            Working-from-home tax relief ended on 6 April 2026. You can still
-            claim for 2022/23 to 2025/26 if your job required it.
+            HMRC scrapped PAYE working-from-home relief from 6 April 2026, and
+            only allows 2022/23–2025/26 backdates if your job required it (no
+            office available).
           </Body>
-          <Muted>
-            Choosing to work from home, or a contract that merely allowed it, is
-            not enough. Example: no office was available.
-          </Muted>
           <ChoiceButton
-            label="No, or I am not sure"
-            selected={answers.wfhRequired === false}
-            onPress={() =>
-              onAutoAdvance({ wfhRequired: false, wfhEvidence: false })
+            label="Yes — mandatory (no office available)"
+            selected={
+              answers.wfhWorkPattern === 'mandatory' ||
+              (answers.wfhWorkPattern === undefined &&
+                answers.wfhRequired === true)
             }
-          />
-          <ChoiceButton
-            label="Yes, my job required it"
-            selected={answers.wfhRequired === true}
-            onPress={() => onChange({ wfhRequired: true })}
+            onPress={() =>
+              onChange({ wfhRequired: true, wfhWorkPattern: 'mandatory' })
+            }
           />
           {answers.wfhRequired ? (
             <>
@@ -352,12 +361,35 @@ export function QuizStepView({
                 onPress={() => onAutoAdvance({ wfhEvidence: true })}
               />
               <ChoiceButton
-                label="No, or I am not sure"
+                label="No, or not sure"
                 selected={answers.wfhEvidence === false}
                 onPress={() => onAutoAdvance({ wfhEvidence: false })}
               />
             </>
           ) : null}
+          <ChoiceButton
+            label="Yes — optional or hybrid (employer had an office)"
+            hint="HMRC excludes optional/hybrid WFH, so this won't add to your estimate."
+            selected={answers.wfhWorkPattern === 'optional_hybrid'}
+            onPress={() =>
+              onAutoAdvance({
+                wfhRequired: false,
+                wfhEvidence: false,
+                wfhWorkPattern: 'optional_hybrid',
+              })
+            }
+          />
+          <ChoiceButton
+            label="No — I worked on-site or in an office"
+            selected={answers.wfhWorkPattern === 'on_site'}
+            onPress={() =>
+              onAutoAdvance({
+                wfhRequired: false,
+                wfhEvidence: false,
+                wfhWorkPattern: 'on_site',
+              })
+            }
+          />
         </View>
       );
     case 'paye-expenses':

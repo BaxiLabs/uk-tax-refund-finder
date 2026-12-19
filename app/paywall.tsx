@@ -13,11 +13,14 @@ import {
   Title,
 } from '../src/ui/components';
 import { LegalFooter } from '../src/ui/LegalFooter';
+import { displayGbp } from '../src/ui/format';
+import { typicalRebateFirmFeeGbp } from '../src/ui/resultsHero';
 import { colors, spacing } from '../src/ui/theme';
 
 export default function PaywallScreen() {
   const router = useRouter();
-  const { mockMode, unlocked, buy, restore, resetPreviewPurchase } = useAppState();
+  const { mockMode, unlocked, buy, restore, resetPreviewPurchase, result } =
+    useAppState();
   const [message, setMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -54,6 +57,41 @@ export default function PaywallScreen() {
           Keep 100% of any refund. You claim yourself on GOV.UK. This unlock
           only reveals the figures and checklist.
         </Body>
+        {result && result.summary.totalEstimatedSavingGbp > 0 ? (
+          <>
+            <Text style={styles.hero}>
+              {displayGbp(result.summary.totalEstimatedSavingGbp)}
+            </Text>
+            <Muted>Estimated unclaimed refund / tax saving</Muted>
+            <Body>
+              {`Keep 100% yourself — a typical 36% rebate firm would take ${displayGbp(
+                typicalRebateFirmFeeGbp(result.summary.totalEstimatedSavingGbp),
+              )} from a ${displayGbp(result.summary.totalEstimatedSavingGbp)} refund.`}
+            </Body>
+          </>
+        ) : null}
+        {result && result.summary.totalAtStakeGbp > 0 ? (
+          <>
+            {result.summary.totalEstimatedSavingGbp > 0 ? (
+              <Body>
+                {`Plus ${displayGbp(result.summary.totalAtStakeGbp)}/yr in tax traps or benefits at stake. These are annual charges or benefits at risk, not a cash refund.`}
+              </Body>
+            ) : (
+              <>
+                <Text style={styles.hero}>
+                  {displayGbp(result.summary.totalAtStakeGbp)}
+                </Text>
+                <Muted>Tax trap or benefit at stake</Muted>
+                <Body>
+                  These figures are annual tax charges or childcare benefits at
+                  risk on the current inputs. They are not a cash refund. The
+                  unlocked Action Pack shows the exact statutory ANI math and
+                  GOV.UK rules.
+                </Body>
+              </>
+            )}
+          </>
+        ) : null}
 
         {mockMode ? (
           <View style={styles.devBanner}>
@@ -167,5 +205,10 @@ const styles = StyleSheet.create({
   message: {
     fontSize: 15,
     color: colors.danger,
+  },
+  hero: {
+    fontSize: 36,
+    fontWeight: '800',
+    color: colors.primary,
   },
 });

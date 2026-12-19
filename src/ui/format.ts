@@ -25,6 +25,9 @@ export function parseGbpInput(raw: string): number | undefined {
   if (cleaned === '') {
     return undefined;
   }
+  if (!/^\d+(\.\d+)?$/.test(cleaned) && !/^\.\d+$/.test(cleaned)) {
+    return undefined;
+  }
   const value = Number(cleaned);
   if (!Number.isFinite(value) || value < 0) {
     return undefined;

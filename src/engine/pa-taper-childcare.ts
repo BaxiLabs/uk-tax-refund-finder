@@ -3,6 +3,7 @@ import {
   GOV_UK,
   PERSONAL_ALLOWANCE,
   RUK_INCOME_TAX_2026_27,
+  SCOTLAND_INCOME_TAX_2026_27,
   TAX_YEAR_CURRENT,
   type Nation,
 } from '../data/rates-2026-27';
@@ -21,6 +22,11 @@ export function calculatePersonalAllowanceTaper(params: {
     ani > PERSONAL_ALLOWANCE.taperStartsAbove &&
     ani < PERSONAL_ALLOWANCE.fullyTaperedAt;
   const fullyTapered = ani >= PERSONAL_ALLOWANCE.fullyTaperedAt;
+  const higherRateInBand =
+    params.nation === 'scotland'
+      ? SCOTLAND_INCOME_TAX_2026_27.advancedRate
+      : RUK_INCOME_TAX_2026_27.higherRate;
+  const extraTaxFromPaLoss = gbp(paLost * higherRateInBand);
 
   const result: ReliefBreakdown = {
     id: 'personal-allowance-taper',
@@ -28,6 +34,7 @@ export function calculatePersonalAllowanceTaper(params: {
     kind: 'trap',
     matched: paLost > 0,
     estimatedSavingGbp: 0,
+    amountAtStakeGbp: extraTaxFromPaLoss,
     applicableTaxYears: [TAX_YEAR_CURRENT],
     claimMethods: ['Self Assessment'],
     govUkUrl: GOV_UK.incomeTaxRates,
@@ -48,6 +55,11 @@ export function calculatePersonalAllowanceTaper(params: {
         label: 'Personal Allowance withdrawn',
         expression: `${formatGbp(PERSONAL_ALLOWANCE.amount)} − ${formatGbp(pa)}`,
         valueGbp: paLost,
+      },
+      {
+        label: 'Extra income tax from Personal Allowance withdrawn',
+        expression: `${formatGbp(paLost)} × ${higherRateInBand * 100}%`,
+        valueGbp: extraTaxFromPaLoss,
       },
     ],
     caveats: [
@@ -77,6 +89,7 @@ export function calculatePersonalAllowanceTaper(params: {
 
   if (paLost === 0) {
     result.matched = false;
+    result.amountAtStakeGbp = 0;
   }
 
   return result;
@@ -110,6 +123,7 @@ export function calculateChildcareCliff(params: {
     kind: 'trap',
     matched: overCliff && children > 0,
     estimatedSavingGbp: 0,
+    amountAtStakeGbp: overCliff && children > 0 ? tfcValue : 0,
     applicableTaxYears: [TAX_YEAR_CURRENT],
     claimMethods: ['GOV.UK online'],
     govUkUrl: GOV_UK.taxFreeChildcareEligibility,
@@ -142,6 +156,7 @@ export function calculateChildcareCliff(params: {
 
   if (!params.childcare || children === 0) {
     result.matched = false;
+    result.amountAtStakeGbp = 0;
     result.mathSteps.push({
       label: 'No children supplied',
       expression: 'Childcare cliff not assessed',
@@ -161,6 +176,7 @@ export function calculateChildcareCliff(params: {
     );
   } else {
     result.matched = false;
+    result.amountAtStakeGbp = 0;
     result.mathSteps.push({
       label: 'Eligibility',
       expression: `ANI ${formatGbp(ani)} is not over £100,000, so the published cliff is not triggered on this income`,

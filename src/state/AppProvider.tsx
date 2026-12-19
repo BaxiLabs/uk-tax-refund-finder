@@ -4,12 +4,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { runTaxCheckup } from '../engine/checkup';
 import type { TaxCheckupResult } from '../engine/types';
-import { mapQuizAnswersToInput } from '../quiz/mapToInput';
 import {
   FIRST_STEP,
   type QuizAnswers,
@@ -34,6 +33,7 @@ import {
   saveUnlockState,
   type UnlockState,
 } from '../storage/appState';
+import { applyAnswerPatch, checkupFromAnswers } from './quizSession';
 
 interface AppContextValue {
   hydrated: boolean;
@@ -48,7 +48,7 @@ interface AppContextValue {
   result: TaxCheckupResult | null;
   setAnswers: (patch: QuizAnswers) => Promise<QuizAnswers>;
   setCurrentStep: (step: QuizStepId) => Promise<void>;
-  completeCheckup: () => Promise<TaxCheckupResult>;
+  completeCheckup: (overrideAnswers?: QuizAnswers) => Promise<TaxCheckupResult>;
   startOver: () => Promise<void>;
   editAnswers: () => Promise<void>;
   toggleClaimed: (reliefId: string) => Promise<void>;
@@ -68,6 +68,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [claimedReliefIds, setClaimedReliefIds] = useState<string[]>([]);
   const mockMode = isMockPurchaseMode();
 
+  const answersRef = useRef<QuizAnswers>({});
+  const currentStepRef = useRef<QuizStepId>(FIRST_STEP);
+  const completedRef = useRef(false);
+  const claimedReliefIdsRef = useRef<string[]>([]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -76,10 +81,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (cancelled) {
         return;
       }
+      answersRef.current = state.quiz.answers;
+      currentStepRef.current = state.quiz.currentStep;
+      completedRef.current = state.quiz.completed;
       setAnswersState(state.quiz.answers);
       setCurrentStepState(state.quiz.currentStep);
       setCompleted(state.quiz.completed);
       setClaimedReliefIds(state.claimedReliefIds);
+      claimedReliefIdsRef.current = state.claimedReliefIds;
       setUnlock(
         entitlement.unlocked
           ? {
@@ -109,34 +118,55 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setAnswers = useCallback(
     async (patch: QuizAnswers) => {
-      const nextAnswers = { ...answers, ...patch };
+      const nextAnswers = applyAnswerPatch(answersRef.current, patch);
+      answersRef.current = nextAnswers;
       setAnswersState(nextAnswers);
       await persistQuiz({
         answers: nextAnswers,
-        currentStep,
-        completed,
+        currentStep: currentStepRef.current,
+        completed: completedRef.current,
       });
       return nextAnswers;
     },
-    [answers, completed, currentStep, persistQuiz],
+    [persistQuiz],
   );
 
   const setCurrentStep = useCallback(
     async (step: QuizStepId) => {
+      currentStepRef.current = step;
       setCurrentStepState(step);
-      await persistQuiz({ answers, currentStep: step, completed });
+      await persistQuiz({
+        answers: answersRef.current,
+        currentStep: step,
+        completed: completedRef.current,
+      });
     },
-    [answers, completed, persistQuiz],
+    [persistQuiz],
   );
 
-  const completeCheckup = useCallback(async () => {
-    const result = runTaxCheckup(mapQuizAnswersToInput(answers));
-    setCompleted(true);
-    await persistQuiz({ answers, currentStep, completed: true });
-    return result;
-  }, [answers, currentStep, persistQuiz]);
+  const completeCheckup = useCallback(
+    async (overrideAnswers?: QuizAnswers) => {
+      const latestAnswers = overrideAnswers ?? answersRef.current;
+      answersRef.current = latestAnswers;
+      setAnswersState(latestAnswers);
+      completedRef.current = true;
+      setCompleted(true);
+      const result = checkupFromAnswers(latestAnswers);
+      await persistQuiz({
+        answers: latestAnswers,
+        currentStep: currentStepRef.current,
+        completed: true,
+      });
+      return result;
+    },
+    [persistQuiz],
+  );
 
   const startOver = useCallback(async () => {
+    answersRef.current = {};
+    currentStepRef.current = FIRST_STEP;
+    completedRef.current = false;
+    claimedReliefIdsRef.current = [];
     setAnswersState({});
     setCurrentStepState(FIRST_STEP);
     setCompleted(false);
@@ -146,24 +176,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const editAnswers = useCallback(async () => {
+    completedRef.current = false;
+    currentStepRef.current = FIRST_STEP;
     setCompleted(false);
     setCurrentStepState(FIRST_STEP);
     await persistQuiz({
-      answers,
+      answers: answersRef.current,
       currentStep: FIRST_STEP,
       completed: false,
     });
-  }, [answers, persistQuiz]);
+  }, [persistQuiz]);
 
   const toggleClaimed = useCallback(
     async (reliefId: string) => {
-      const next = claimedReliefIds.includes(reliefId)
-        ? claimedReliefIds.filter((id) => id !== reliefId)
-        : [...claimedReliefIds, reliefId];
+      const current = claimedReliefIdsRef.current;
+      const next = current.includes(reliefId)
+        ? current.filter((id) => id !== reliefId)
+        : [...current, reliefId];
+      claimedReliefIdsRef.current = next;
       setClaimedReliefIds(next);
       await saveClaimedReliefIds(asyncStorageStore, next);
     },
-    [claimedReliefIds],
+    [],
   );
 
   const buy = useCallback(async (productId: ProductId) => {
@@ -190,7 +224,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!completed) {
       return null;
     }
-    return runTaxCheckup(mapQuizAnswersToInput(answers));
+    return checkupFromAnswers(answers);
   }, [answers, completed]);
 
   const value = useMemo<AppContextValue>(

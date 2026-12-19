@@ -13,6 +13,7 @@ import {
 } from '../src/ui/components';
 import { LegalFooter } from '../src/ui/LegalFooter';
 import { displayGbp, kindLabel } from '../src/ui/format';
+import { resultsHeroCopy } from '../src/ui/resultsHero';
 import { colors, spacing } from '../src/ui/theme';
 
 export default function ResultsScreen() {
@@ -47,6 +48,7 @@ export default function ResultsScreen() {
 
   const matched = result.breakdown.filter((item) => item.matched);
   const nothingMatched = matched.length === 0;
+  const hero = resultsHeroCopy(result.summary);
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -63,15 +65,12 @@ export default function ResultsScreen() {
           </>
         ) : (
           <>
-            <Text style={styles.hero}>
-              {displayGbp(result.summary.totalEstimatedSavingGbp)}
-            </Text>
-            <Title>Estimated unclaimed amount</Title>
-            <Body>
-              {result.summary.matchedReliefCount} matched reliefs or traps. Exact
-              figures and claim steps stay locked until you unlock the claim
-              pack.
-            </Body>
+            {hero.showAmount ? (
+              <Text style={styles.hero}>{displayGbp(hero.amountGbp)}</Text>
+            ) : null}
+            <Title>{hero.title}</Title>
+            <Body>{hero.body}</Body>
+            {hero.secondary ? <Body>{hero.secondary}</Body> : null}
             <View style={styles.list}>
               {matched.map((item) => (
                 <View key={item.id} style={styles.card}>

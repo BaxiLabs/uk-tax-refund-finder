@@ -34,6 +34,8 @@ export interface QuizAnswers {
   includeMarriageBackdate?: boolean;
   wfhRequired?: boolean;
   wfhEvidence?: boolean;
+  /** UI-only distinction between optional/hybrid and on-site answers. */
+  wfhWorkPattern?: 'mandatory' | 'optional_hybrid' | 'on_site';
   professionalFeesGbp?: number;
   claimsUniformFlatRate?: boolean;
   payeVehicle?: VehicleKind;
